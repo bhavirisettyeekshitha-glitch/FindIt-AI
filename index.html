@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt AI – The Lost &amp; Found Detective</title>
+  <meta name="description" content="FindIt AI is a privacy-first Lost and Found Management Web Application powered by Firebase Authentication, Cloud Firestore, and transparent smart matching." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Honest System Status & Capability Banner -->
+  <div class="mode-banner" id="modeBanner" role="region" aria-label="System Mode Notice">
+    <div class="container mode-banner-inner">
+      <div class="mode-badges">
+        <span class="badge badge-live" id="storageModeBadge">Firebase Auth &amp; Cloud Firestore (Connecting...)</span>
+        <span class="badge badge-info" id="aiModeBadge">Rule-Based Matching • Image AI Unavailable</span>
+      </div>
+      <p class="mode-note" id="modeNote">
+        Connected to Firebase project <code>findit-ai-d9c08</code>. Private clues and verification answers are stored separately from public reports.
+      </p>
+      <div class="mode-actions">
+        <button type="button" class="btn-link-light" id="openArchitectureInfoBtn">Architecture &amp; Admin Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" data-nav="home" aria-label="FindIt AI Home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+            <path d="M11 8v6"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>FindIt AI</strong>
+          <small>Lost &amp; Found Detective</small>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link active" data-view="home">Home</button>
+        <button type="button" class="nav-link" data-view="search">Search Items</button>
+        <button type="button" class="nav-link" data-view="report-lost">Report Lost</button>
+        <button type="button" class="nav-link" data-view="report-found">Report Found</button>
+        <button type="button" class="nav-link" data-view="my-reports" id="navMyReports">My Reports</button>
+        <button type="button" class="nav-link hidden" data-view="admin" id="navAdmin">Admin Dashboard</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="notificationBellBtn" aria-label="Open notifications" title="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-count hidden" id="notifUnreadCount">0</span>
+        </button>
+
+        <div class="auth-controls" id="authGuestControls">
+          <button type="button" class="btn btn-outline-light btn-sm" id="openLoginBtn">Login</button>
+          <button type="button" class="btn btn-accent btn-sm" id="openRegisterBtn">Register</button>
+        </div>
+
+        <div class="user-pill hidden" id="authUserControls">
+          <div class="user-pill-info">
+            <span class="user-pill-name" id="currentUserName">User</span>
+            <span class="role-badge" id="currentUserRoleBadge">Student</span>
+          </div>
+          <button type="button" class="btn btn-outline-light btn-sm" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Alert / Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section class="view active" id="view-home" aria-labelledby="homeHeroTitle">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="hero-eyebrow">Campus &amp; Public Place Recovery Platform</span>
+            <h1 id="homeHeroTitle">Lost something? Let AI find it.</h1>
+            <p class="hero-subtitle">
+              FindIt AI replaces scattered WhatsApp groups and manual security desks with centralized Cloud Firestore reporting, transparent smart matching, private ownership verification, and administrator-approved item return.
+            </p>
+            <div class="hero-cta-group">
+              <button type="button" class="btn btn-accent btn-lg" data-view-jump="report-lost">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                Report Lost Item
+              </button>
+              <button type="button" class="btn btn-white btn-lg" data-view-jump="report-found">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Report Found Item
+              </button>
+              <button type="button" class="btn btn-outline-light btn-lg" data-view-jump="search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                Search Items
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-summary-card">
+            <div class="hero-card-header">
+              <h2>Live Platform Overview</h2>
+              <span class="badge badge-purple">Cloud Firestore Sync</span>
+            </div>
+            <div class="stats-grid" id="homeStatsGrid">
+              <div class="stat-card">
+                <span class="stat-label">Total Lost Items</span>
+                <strong class="stat-value" id="statTotalLost">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Total Found Items</span>
+                <strong class="stat-value" id="statTotalFound">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Potential Matches</span>
+                <strong class="stat-value" id="statPotentialMatches">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Successfully Recovered</span>
+                <strong class="stat-value" id="statRecovered">0</strong>
+              </div>
+            </div>
+            <div class="hero-agent-pills">
+              <div class="agent-mini">
+                <strong>Agent 1: Matching</strong>
+                <span>Weighted attribute &amp; proximity scoring</span>
+              </div>
+              <div class="agent-mini">
+                <strong>Agent 2: Verification</strong>
+                <span>Private owner clue checks</span>
+              </div>
+              <div class="agent-mini">
+                <strong>Agent 3: Recovery</strong>
+                <span>Notifications &amp; 7-stage tracking</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How FindIt AI Works -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>How FindIt AI Works</h2>
+            <p>A structured, privacy-safe recovery journey from report to verified handover.</p>
+          </div>
+          <ol class="steps-grid">
+            <li class="step-card">
+              <span class="step-num">1</span>
+              <h3>Report an item</h3>
+              <p>Submit lost or found details, location, time, and an optional photo while keeping private clues hidden.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-num">2</span>
+              <h3>AI finds possible matches</h3>
+              <p>The Matching Agent compares category, colour, brand, description, location, and time with transparent scoring.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-num">3</span>
+              <h3>Verify ownership</h3>
+              <p>The Ownership Verification Agent asks private questions based on owner clues without revealing answers.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-num">4</span>
+              <h3>Administrator approves recovery</h3>
+              <p>An administrator reviews the match and verification answers privately before authorizing handover.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-num">5</span>
+              <h3>Item is returned</h3>
+              <p>Both owner and finder receive collection instructions, and recovery history is recorded in Firestore.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Why FindIt AI is Useful -->
+      <section class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <h2>Why FindIt AI Is Useful for Campuses &amp; Public Venues</h2>
+            <p>Built for real-world security desks, student affairs teams, libraries, and event organizers.</p>
+          </div>
+          <div class="benefits-grid">
+            <article class="card benefit-card">
+              <h3>Centralized &amp; Searchable</h3>
+              <p>Eliminates fragmented WhatsApp chats and lost paper logs by keeping every report searchable by category, location, and date.</p>
+            </article>
+            <article class="card benefit-card">
+              <h3>Privacy-First by Design</h3>
+              <p>Public listings hide phone numbers, addresses, ID numbers, and secret identifying details so bad actors cannot falsely claim items.</p>
+            </article>
+            <article class="card benefit-card">
+              <h3>Honest, Transparent Matching</h3>
+              <p>Every match displays exact score breakdowns, matching reasons, differences, missing fields, and explicit AI capability status.</p>
+            </article>
+            <article class="card benefit-card">
+              <h3>Mandatory Human Oversight</h3>
+              <p>No item is ever handed over on a score alone. Administrators review uncertain and verified claims before releasing items.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Safe Reports -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head section-head-row">
+            <div>
+              <h2>Recent Lost &amp; Found Reports (Public Safe View)</h2>
+              <p>Sensitive details, private clues, and contact information are automatically hidden.</p>
+            </div>
+            <button type="button" class="btn btn-outline" data-view-jump="search">View All &amp; Filter</button>
+          </div>
+          <div class="cards-grid" id="homeRecentReportsGrid">
+            <div class="card empty-state"><p>Loading reports from Cloud Firestore...</p></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW: SEARCH & FILTER ==================== -->
+    <section class="view" id="view-search" aria-labelledby="searchViewTitle">
+      <div class="container section">
+        <div class="page-header">
+          <div>
+            <h1 id="searchViewTitle">Search &amp; Filter Items</h1>
+            <p>Search across lost items, found items, potential matches, and recovered items. Only role-appropriate safe details are shown.</p>
+          </div>
+        </div>
+
+        <div class="card filter-panel">
+          <div class="filter-pills" role="group" aria-label="Quick status filters">
+            <button type="button" class="pill active" data-search-tab="all">All Reports</button>
+            <button type="button" class="pill" data-search-tab="lost">Lost Items</button>
+            <button type="button" class="pill" data-search-tab="found">Found Items</button>
+            <button type="button" class="pill" data-search-tab="matches">Potential Matches</button>
+            <button type="button" class="pill" data-search-tab="recovered">Recovered Items</button>
+          </div>
+
+          <form id="searchFilterForm" class="filter-grid">
+            <div class="form-group">
+              <label for="searchKeyword">Keyword (Name, Brand, Colour, Description)</label>
+              <input type="text" id="searchKeyword" placeholder="e.g. Milton, water bottle, black, earphones..." />
+            </div>
+            <div class="form-group">
+              <label for="searchCategory">Category</label>
+              <select id="searchCategory">
+                <option value="">All Categories</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="searchLocation">Location</label>
+              <input type="text" id="searchLocation" placeholder="e.g. Library, Cafeteria..." />
+            </div>
+            <div class="form-group">
+              <label for="searchDate">Date</label>
+              <input type="date" id="searchDate" />
+            </div>
+            <div class="form-group">
+              <label for="searchScope">Dataset</label>
+              <select id="searchScope">
+                <option value="all">All Reports</option>
+                <option value="real">User Reports Only</option>
+                <option value="demo">Sample Reports Only</option>
+              </select>
+            </div>
+            <div class="form-group filter-actions">
+              <button type="button" class="btn btn-outline" id="clearSearchFiltersBtn">Clear Filters</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="results-meta" id="searchResultsMeta"></div>
+        <div class="cards-grid" id="searchResultsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: REPORT LOST ITEM ==================== -->
+    <section class="view" id="view-report-lost" aria-labelledby="reportLostTitle">
+      <div class="container section narrow">
+        <div class="page-header">
+          <div>
+            <h1 id="reportLostTitle">Report a Lost Item</h1>
+            <p>Provide accurate details to help our Matching Agent find your item. Private identifying clues are stored separately and never published.</p>
+          </div>
+        </div>
+
+        <div class="card auth-required-notice hidden" id="lostAuthNotice">
+          <h3>Sign in required to submit a Lost Item Report</h3>
+          <p>Please sign in or register with Firebase Email/Password authentication so your report is linked to your account for notifications and verification.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-accent" id="lostPromptLoginBtn">Login</button>
+            <button type="button" class="btn btn-outline" id="lostPromptRegisterBtn">Create Account</button>
+          </div>
+        </div>
+
+        <form id="reportLostForm" class="card form-card" novalidate>
+          <div class="form-section-title">Item Details (Public-Safe)</div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="lostItemName">Item Name <span class="req">*</span></label>
+              <input type="text" id="lostItemName" name="itemName" required placeholder="e.g. Insulated Water Bottle" />
+              <span class="field-error" id="err-lostItemName"></span>
+            </div>
+            <div class="form-group">
+              <label for="lostCategory">Item Category <span class="req">*</span></label>
+              <select id="lostCategory" name="category" required></select>
+              <span class="field-error" id="err-lostCategory"></span>
+            </div>
+            <div class="form-group">
+              <label for="lostColour">Item Colour <span class="req">*</span></label>
+              <input type="text" id="lostColour" name="colour" required placeholder="e.g. Blue, Matte Black" />
+              <span class="field-error" id="err-lostColour"></span>
+            </div>
+            <div class="form-group">
+              <label for="lostBrand">Brand (optional)</label>
+              <input type="text" id="lostBrand" name="brand" placeholder="e.g. Milton, Skybags, Apple" />
+            </div>
+            <div class="form-group">
+              <label for="lostDate">Date Lost <span class="req">*</span></label>
+              <input type="date" id="lostDate" name="date" required />
+              <span class="field-error" id="err-lostDate"></span>
+            </div>
+            <div class="form-group">
+              <label for="lostTime">Approximate Time Lost <span class="req">*</span></label>
+              <input type="time" id="lostTime" name="time" required />
+              <span class="field-error" id="err-lostTime"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="lostLocation">Location Where It Was Lost <span class="req">*</span></label>
+            <input type="text" id="lostLocation" name="location" required placeholder="e.g. Central Library, 2nd Floor Reading Room" />
+            <span class="field-error" id="err-lostLocation"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="lostDescription">Detailed Description (General Features) <span class="req">*</span></label>
+            <textarea id="lostDescription" name="description" rows="3" required placeholder="Describe size, material, shape, or general condition. Avoid phone numbers or ID numbers."></textarea>
+            <span class="field-error" id="err-lostDescription"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="lostPhoto">Item Photograph <span class="req">*</span></label>
+            <div class="upload-box">
+              <input type="file" id="lostPhoto" name="photo" accept="image/png,image/jpeg,image/webp,image/gif" />
+              <label class="checkbox-inline" for="lostNoPhotoCheck">
+                <input type="checkbox" id="lostNoPhotoCheck" />
+                <span>I do not currently have a photograph of this lost item</span>
+              </label>
+              <div class="image-preview hidden" id="lostPhotoPreview">
+                <img id="lostPhotoPreviewImg" alt="Uploaded lost item preview" />
+                <button type="button" class="btn btn-sm btn-outline" id="lostPhotoClearBtn">Remove Image</button>
+              </div>
+            </div>
+            <span class="field-error" id="err-lostPhoto"></span>
+          </div>
+
+          <div class="form-section-title private-section-title">
+            Private Verification &amp; Contact Information (Never Shown Publicly)
+          </div>
+          <div class="alert alert-info">
+            <strong>Privacy Protection:</strong> Saved in a restricted private Firestore document accessible only to you and Administrators. Never enter passwords, PINs, OTPs, or government ID numbers.
+          </div>
+
+          <div class="form-group">
+            <label for="lostIdentifyingInfo">Additional Identifying Information (Private Clues) <span class="req">*</span></label>
+            <textarea id="lostIdentifyingInfo" name="identifyingInfo" rows="3" required placeholder="e.g. Small space-rocket sticker on the base, minor dent near cap, or initials written inside front cover"></textarea>
+            <span class="field-error" id="err-lostIdentifyingInfo"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="lostContactMethod">Preferred Contact Method <span class="req">*</span></label>
+            <select id="lostContactMethod" name="contactMethod" required>
+              <option value="">Select preferred contact method</option>
+              <option value="In-App Notification &amp; Campus Desk Pickup">In-App Notification &amp; Campus Desk Pickup (Recommended)</option>
+              <option value="Institutional Email (Admin-Mediated)">Institutional Email (Admin-Mediated)</option>
+              <option value="Phone Call (Admin-Mediated Only)">Phone Call (Admin-Mediated Only)</option>
+            </select>
+            <span class="field-error" id="err-lostContactMethod"></span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent btn-lg" id="submitLostBtn">Submit Lost Item Report</button>
+            <button type="reset" class="btn btn-outline" id="resetLostFormBtn">Clear Form</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: REPORT FOUND ITEM ==================== -->
+    <section class="view" id="view-report-found" aria-labelledby="reportFoundTitle">
+      <div class="container section narrow">
+        <div class="page-header">
+          <div>
+            <h1 id="reportFoundTitle">Report a Found Item</h1>
+            <p>Help return a found belonging safely. Our Matching Agent will check existing lost reports in Firestore immediately.</p>
+          </div>
+        </div>
+
+        <div class="card auth-required-notice hidden" id="foundAuthNotice">
+          <h3>Sign in required to submit a Found Item Report</h3>
+          <p>Please sign in or register as a Finder or Student so the administrator can coordinate safe handover with you.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-accent" id="foundPromptLoginBtn">Login</button>
+            <button type="button" class="btn btn-outline" id="foundPromptRegisterBtn">Create Account</button>
+          </div>
+        </div>
+
+        <form id="reportFoundForm" class="card form-card" novalidate>
+          <div class="alert alert-warning">
+            <strong>Safety &amp; Privacy Rule:</strong> Do not publish full names, phone numbers, addresses, or ID numbers visible on an ID card, wallet, or phone screen.
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="foundItemName">Item Name or Type <span class="req">*</span></label>
+              <input type="text" id="foundItemName" name="itemName" required placeholder="e.g. Blue Water Bottle" />
+              <span class="field-error" id="err-foundItemName"></span>
+            </div>
+            <div class="form-group">
+              <label for="foundCategory">Category <span class="req">*</span></label>
+              <select id="foundCategory" name="category" required></select>
+              <span class="field-error" id="err-foundCategory"></span>
+            </div>
+            <div class="form-group">
+              <label for="foundColour">Colour <span class="req">*</span></label>
+              <input type="text" id="foundColour" name="colour" required placeholder="e.g. Blue" />
+              <span class="field-error" id="err-foundColour"></span>
+            </div>
+            <div class="form-group">
+              <label for="foundBrand">Brand (if visible, optional)</label>
+              <input type="text" id="foundBrand" name="brand" placeholder="e.g. Milton" />
+            </div>
+            <div class="form-group">
+              <label for="foundDate">Date Found <span class="req">*</span></label>
+              <input type="date" id="foundDate" name="date" required />
+              <span class="field-error" id="err-foundDate"></span>
+            </div>
+            <div class="form-group">
+              <label for="foundTime">Approximate Time Found <span class="req">*</span></label>
+              <input type="time" id="foundTime" name="time" required />
+              <span class="field-error" id="err-foundTime"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="foundLocation">Location Where Found <span class="req">*</span></label>
+            <input type="text" id="foundLocation" name="location" required placeholder="e.g. Near Library Entrance Bench" />
+            <span class="field-error" id="err-foundLocation"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="foundDescription">General Description <span class="req">*</span></label>
+            <textarea id="foundDescription" name="description" rows="3" required placeholder="Describe general appearance without revealing private card numbers, personal names, or unique hidden marks that help verify the owner."></textarea>
+            <span class="field-error" id="err-foundDescription"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="foundPhoto">Photograph <span class="req">*</span></label>
+            <div class="upload-box">
+              <input type="file" id="foundPhoto" name="photo" accept="image/png,image/jpeg,image/webp,image/gif" />
+              <label class="checkbox-inline" for="foundNoPhotoCheck">
+                <input type="checkbox" id="foundNoPhotoCheck" />
+                <span>Photo not available (e.g., item already handed to security desk)</span>
+              </label>
+              <div class="image-preview hidden" id="foundPhotoPreview">
+                <img id="foundPhotoPreviewImg" alt="Uploaded found item preview" />
+                <button type="button" class="btn btn-sm btn-outline" id="foundPhotoClearBtn">Remove Image</button>
+              </div>
+            </div>
+            <span class="field-error" id="err-foundPhoto"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="foundContactMethod">Finder's Preferred Contact Method (Admin Only) <span class="req">*</span></label>
+            <select id="foundContactMethod" name="contactMethod" required>
+              <option value="">Select preferred contact method</option>
+              <option value="Drop-off at Security / Lost &amp; Found Desk">Drop-off at Security / Lost &amp; Found Desk (Recommended)</option>
+              <option value="In-App Admin Coordination">In-App Admin Coordination</option>
+              <option value="Institutional Email (Admin Only)">Institutional Email (Admin Only)</option>
+            </select>
+            <span class="field-error" id="err-foundContactMethod"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-inline" for="foundPrivacyAck">
+              <input type="checkbox" id="foundPrivacyAck" required />
+              <span>I confirm this report does not publish sensitive ID numbers, full names, addresses, or phone numbers. <span class="req">*</span></span>
+            </label>
+            <span class="field-error" id="err-foundPrivacyAck"></span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent btn-lg" id="submitFoundBtn">Submit Found Item Report</button>
+            <button type="reset" class="btn btn-outline" id="resetFoundFormBtn">Clear Form</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MY REPORTS ==================== -->
+    <section class="view" id="view-my-reports" aria-labelledby="myReportsTitle">
+      <div class="container section">
+        <div class="page-header">
+          <div>
+            <h1 id="myReportsTitle">My Reports &amp; Recovery Progress</h1>
+            <p id="myReportsSubtitle">Track your submitted items, inspect potential matches, complete ownership verification, and view handover updates.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-accent" data-view-jump="report-lost">+ Report Lost</button>
+            <button type="button" class="btn btn-outline" data-view-jump="report-found">+ Report Found</button>
+          </div>
+        </div>
+
+        <div id="myReportsAuthGate" class="card empty-state hidden">
+          <h3>Please log in to view your personal reports</h3>
+          <p>Sign in with your Firebase Student, Finder, or Administrator account to track reports, matches, and verification status.</p>
+          <button type="button" class="btn btn-accent" id="myReportsLoginBtn">Login</button>
+        </div>
+
+        <div id="myReportsContent">
+          <div class="sub-tabs" role="tablist">
+            <button type="button" class="pill active" data-my-tab="reports">My Submitted Reports</button>
+            <button type="button" class="pill" data-my-tab="matches">My Potential Matches &amp; Claims</button>
+          </div>
+          <div id="myReportsList" class="cards-grid"></div>
+          <div id="myMatchesList" class="stack-list hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: NOTIFICATIONS ==================== -->
+    <section class="view" id="view-notifications" aria-labelledby="notificationsTitle">
+      <div class="container section narrow">
+        <div class="page-header">
+          <div>
+            <h1 id="notificationsTitle">In-App Notification Center</h1>
+            <p>Real-time updates synced from Cloud Firestore. (In-app only; SMS/WhatsApp/email are not active.)</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="markAllNotifsReadBtn">Mark All as Read</button>
+        </div>
+        <div id="notificationsList" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ADMIN DASHBOARD ==================== -->
+    <section class="view" id="view-admin" aria-labelledby="adminTitle">
+      <div class="container section">
+        <div class="page-header">
+          <div>
+            <h1 id="adminTitle">Administrator Control Center</h1>
+            <p>Review potential matches, inspect private ownership verification answers, approve/reject claims, and coordinate item handover.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-outline btn-sm hidden" id="adminSeedSamplesBtn">Seed Sample Reports to Firestore</button>
+            <span class="badge badge-purple">Role-Restricted View</span>
+          </div>
+        </div>
+
+        <div id="adminAccessDenied" class="card empty-state hidden">
+          <h3>Administrator Authorization Required</h3>
+          <p>This dashboard is restricted to accounts whose Firestore <code>users/{uid}.role</code> is set to <code>admin</code>.</p>
+        </div>
+
+        <div id="adminContent" class="hidden">
+          <div class="stats-grid admin-stats-grid" id="adminStatsGrid">
+            <div class="stat-card"><span class="stat-label">Total Users</span><strong class="stat-value" id="adminStatUsers">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Lost Reports</span><strong class="stat-value" id="adminStatLost">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Found Reports</span><strong class="stat-value" id="adminStatFound">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Potential Matches</span><strong class="stat-value" id="adminStatMatches">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Pending Claims</span><strong class="stat-value" id="adminStatPending">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Recovered Items</span><strong class="stat-value" id="adminStatRecovered">0</strong></div>
+          </div>
+
+          <div class="sub-tabs" role="tablist">
+            <button type="button" class="pill active" data-admin-tab="claims">Match &amp; Claim Review</button>
+            <button type="button" class="pill" data-admin-tab="reports">All Lost &amp; Found Reports</button>
+            <button type="button" class="pill" data-admin-tab="history">Recovery &amp; Agent History</button>
+            <button type="button" class="pill" data-admin-tab="users">Users</button>
+          </div>
+
+          <!-- Admin Tab: Claims & Matches -->
+          <div id="adminTab-claims" class="admin-panel">
+            <div id="adminMatchesList" class="stack-list"></div>
+          </div>
+
+          <!-- Admin Tab: All Reports -->
+          <div id="adminTab-reports" class="admin-panel hidden">
+            <div class="card filter-panel compact-filter">
+              <div class="filter-grid">
+                <div class="form-group">
+                  <label for="adminFilterSearch">Search</label>
+                  <input type="text" id="adminFilterSearch" placeholder="ID, item, location..." />
+                </div>
+                <div class="form-group">
+                  <label for="adminFilterType">Type</label>
+                  <select id="adminFilterType">
+                    <option value="">All</option>
+                    <option value="lost">Lost</option>
+                    <option value="found">Found</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="adminFilterCategory">Category</label>
+                  <select id="adminFilterCategory"><option value="">All Categories</option></select>
+                </div>
+                <div class="form-group">
+                  <label for="adminFilterLocation">Location</label>
+                  <input type="text" id="adminFilterLocation" placeholder="Filter location..." />
+                </div>
+                <div class="form-group">
+                  <label for="adminFilterDate">Date</label>
+                  <input type="date" id="adminFilterDate" />
+                </div>
+              </div>
+            </div>
+            <div id="adminReportsList" class="stack-list"></div>
+          </div>
+
+          <!-- Admin Tab: Recovery & Agent History -->
+          <div id="adminTab-history" class="admin-panel hidden">
+            <div class="card">
+              <h3>Recovery &amp; Multi-Agent Activity Log</h3>
+              <p class="muted">Structured communication trace between Matching Agent, Ownership Verification Agent, Notification &amp; Recovery Agent, and Administrator actions.</p>
+              <div id="adminHistoryList" class="timeline-list"></div>
+            </div>
+          </div>
+
+          <!-- Admin Tab: Users -->
+          <div id="adminTab-users" class="admin-panel hidden">
+            <div class="card table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>UID</th>
+                    <th>Reports</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>FindIt AI</strong> &mdash; <span>"Lost something? Let AI find it."</span>
+        <p class="footer-sub">Privacy-first Lost &amp; Found platform powered by Firebase Auth &amp; Cloud Firestore.</p>
+      </div>
+      <div class="footer-meta">
+        <span>Project: <code>findit-ai-d9c08</code></span>
+        <span>&bull;</span>
+        <button type="button" class="btn-link-light" id="footerInfoBtn">Architecture &amp; Admin Setup</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog" id="modalDialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">Modal</h2>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Firebase JS CDN SDKs (v13.4.0 Modular) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      where,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAYaPR2Glkqq9J7InMsGR0dIrSqkHE04ZU",
+      authDomain: "findit-ai-d9c08.firebaseapp.com",
+      projectId: "findit-ai-d9c08",
+      storageBucket: "findit-ai-d9c08.firebasestorage.app",
+      messagingSenderId: "735444939523",
+      appId: "1:735444939523:web:fde56c4598f4db2bb8af36",
+      measurementId: "G-J0ZJZLJ0FD"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let analytics = null;
+    isAnalyticsSupported()
+      .then((supported) => {
+        if (supported) analytics = getAnalytics(app);
+      })
+      .catch(() => {});
+
+    window.FindItFirebase = {
+      app,
+      auth,
+      db,
+      analytics,
+      projectId: firebaseConfig.projectId,
+      authApi: {
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        signOut,
+        onAuthStateChanged,
+        updateProfile
+      },
+      firestoreApi: {
+        collection,
+        doc,
+        getDoc,
+        getDocs,
+        setDoc,
+        updateDoc,
+        onSnapshot,
+        query,
+        orderBy,
+        where,
+        writeBatch
+      }
+    };
+
+    window.dispatchEvent(new CustomEvent("findit-firebase-ready"));
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

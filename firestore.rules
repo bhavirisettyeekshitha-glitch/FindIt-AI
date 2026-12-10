@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Users collection: self-registration restricted to student or finder; admin set server-side / in Console
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.role in ['student', 'finder'];
+      allow update: if isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // Public-safe report summaries (never store private identifyingInfo or contactMethod here)
+    match /publicReports/{reportId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin() || isOwner(resource.data.userId);
+      allow delete: if isAdmin();
+    }
+
+    // Private report details (owner clues, contact method) - restricted to report owner & admin ONLY
+    match /privateReports/{reportId} {
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin() || isOwner(resource.data.userId);
+      allow delete: if isAdmin();
+    }
+
+    // Match candidates (public-safe comparison scores & status; never stores claimant answers)
+    match /matches/{matchId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.claimantId == request.auth.uid &&
+        request.resource.data.adminDecision == 'pending'
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Verification answers - strictly restricted to claimant and admin (Finders CANNOT read)
+    match /verifications/{matchId} {
+      allow read: if isAdmin() || isOwner(resource.data.claimantId);
+      allow create: if isSignedIn() && request.resource.data.claimantId == request.auth.uid;
+      allow update: if isAdmin() || (isOwner(resource.data.claimantId) && request.resource.data.claimantId == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // In-app notifications
+    match /notifications/{notifId} {
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create: if isSignedIn();
+      allow update: if isAdmin() || isOwner(resource.data.userId);
+      allow delete: if isAdmin();
+    }
+
+    // Multi-agent activity logs
+    match /agentLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
